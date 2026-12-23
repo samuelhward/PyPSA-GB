@@ -744,6 +744,9 @@ rule add_thermal_generators_to_network:
         advanced_biofuel_sites=f"{resources_path}/generators/sites/advanced_biofuel_sites.csv",
         geothermal_sites=f"{resources_path}/generators/sites/geothermal_sites.csv",
         historical_additional_thermal_sites="data/generators/historical_additional_thermal_sites.csv",
+        # Stations the scenario adds on top of the published fleet (scripts/generators/added_stations.py).
+        added_stations=lambda wildcards: scenarios[wildcards.scenario].get("fleet", {}).get("added_stations_file") or [],
+        added_stations_logic="scripts/generators/added_stations.py",
         large_hydro_source_sites=f"{resources_path}/renewable/large_hydro_sites.csv",
         # Historical years: large-hydro inflow = ESPENI metered hydro, day by day (large_hydro_inflow.py).
         historical_station_buses=lambda wildcards: "data/generators/historical_station_buses.csv" if is_historical_scenario(scenarios[wildcards.scenario]) else [],

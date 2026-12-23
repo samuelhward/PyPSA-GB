@@ -2,6 +2,7 @@
 
 | Module | Summary |
 |---|---|
+| `scripts/generators/added_stations.py` | Stations a scenario adds to its thermal fleet, on top of the year's published sources. |
 | `scripts/generators/aggregate_renewable_generators.py` | Aggregate renewable generators by (bus, carrier) to reduce problem size. |
 | `scripts/generators/analyze_unmapped_generators.py` | Unmapped Generator Analysis for PyPSA-GB |
 | `scripts/generators/apply_marginal_costs.py` | Apply marginal costs to generators in PyPSA network. |

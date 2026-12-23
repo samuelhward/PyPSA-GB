@@ -15,6 +15,7 @@
 # ETYS network (days of compute and a commercial solver in practice). See docs: Studies.
 studies:
   - tutorials          # the tutorial scenarios (Tutorial_2020_*, Tutorial_2040_HT_clustered); small, one week each
+#  - fusion             # a hypothetical 400 MW tokamak on the 2024 system, one week (Fusion_2024_*)
 #  - cp30_2030          # NESO Clean Power 2030, Further Flex and Renewables (CP30_FFR_2030_<Mon>_<family>); tutorial 5
 #  - fes2050            # FES 2025 Holistic Transition 2050 (FES25_HT_2050_<Mon>_<family>)
 #  - fes2040            # FES 2025 Holistic Transition 2040 (FES25_HT_2040_<Mon>_<family>)

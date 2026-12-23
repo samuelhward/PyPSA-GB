@@ -10,6 +10,7 @@ File: `config/defaults/base/fleet.yaml`. Keys below are relative to `fleet`.
 | `station_registry.repd_file` | `data/renewables/repd-q2-jul-2025.csv` |  |
 | `station_registry.power_station_dictionary_ids_file` | `data/generators/power_station_dictionary_ids.csv` |  |
 | `station_registry.ofgem_ro_accredited_stations_file` | `null` |  |
+| `added_stations_file` | `null` | CSV of stations added on top of the published fleet, any year (null = none). Columns: station_name, carrier, capacity_mw (net MW), lat, lon (WGS84), source. Each is placed on the nearest bus (scripts/generators/added_stations.py). |
 | `brownfield` | (mapping) | Brownfield fleet: future renewable capacity built from named REPD projects, with proxies for the residual only. The targets (CP30: ES1 nationally, ES5 by region) set how much; the named fleet sets what and where inside them. Enabled under fleet.spatial_proxy.brownfield, whose keys override these. |
 | `brownfield.enabled` | `false` |  |
 | `brownfield.named_exclusions_file` | `data/renewables/cp30_named_fleet_exclusions.csv` | Named REPD projects held out of the modelled-year fleet on TEC evidence (e.g. the Lewis wind farms, which connect on the post-2030 Western Isles link). The residual proxy backfills them. |

@@ -8,6 +8,11 @@ station_registry:
   power_station_dictionary_ids_file: "data/generators/power_station_dictionary_ids.csv"
   ofgem_ro_accredited_stations_file: null
 
+# CSV of stations added on top of the published fleet, any year (null = none). Columns: station_name, carrier,
+# capacity_mw (net MW), lat, lon (WGS84), source. Each is placed on the nearest bus
+# (scripts/generators/added_stations.py).
+added_stations_file: null
+
 # Brownfield fleet: future renewable capacity built from named REPD projects, with proxies for the
 # residual only. The targets (CP30: ES1 nationally, ES5 by region) set how much; the named fleet sets
 # what and where inside them. Enabled under fleet.spatial_proxy.brownfield, whose keys override these.

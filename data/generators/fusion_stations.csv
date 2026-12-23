@@ -1,0 +1,2 @@
+station_name,carrier,capacity_mw,lat,lon,source
+West Burton Tokamak,fusion,400,53.3604299,-0.807124,"Hypothetical 400 MW (net) tokamak, the size of CFS's ARC; site: West Burton, chosen for UKAEA's STEP; coordinates: data/generators/nominatim_cache.csv"

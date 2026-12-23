@@ -39,6 +39,10 @@ File: `config/defaults/base/market/balancing.yaml`. Keys below are relative to `
 | `carrier_overrides.nuclear.mode` | `absolute` |  |
 | `carrier_overrides.nuclear.offer_price` | `999.0` | Nuclear almost never offers up in BM |
 | `carrier_overrides.nuclear.bid_price` | `150.0` | Very expensive to turn down (restart cost) |
+| `carrier_overrides.fusion` | (mapping) | Assumption: as nuclear |
+| `carrier_overrides.fusion.mode` | `absolute` |  |
+| `carrier_overrides.fusion.offer_price` | `999.0` |  |
+| `carrier_overrides.fusion.bid_price` | `150.0` |  |
 | `carrier_overrides.CCGT` | (mapping) |  |
 | `carrier_overrides.CCGT.mode` | `markup` |  |
 | `carrier_overrides.CCGT.offer_markup` | `0.85` | ELEXON median offer/MC ratio about 1.86 |

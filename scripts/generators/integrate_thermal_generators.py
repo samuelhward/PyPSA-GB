@@ -85,6 +85,7 @@ from scripts.utilities.scenario_detection import target_source, uses_brownfield
 from scripts.generators.fes_supply import (
     apply_fes_thermal, fes_supply_part, restore_declared_buses, schedule_data_source,
 )
+from scripts.generators.added_stations import append_added_stations
 from scripts.generators.thermal_availability import apply_thermal_outage_availability
 from scripts.generators.thermal_ramping import apply_thermal_ramp_limits
 from scripts.generators.support_scheme_tranches import (
@@ -2810,6 +2811,12 @@ def main():
             logger.info(f"Filtered out {ni_filtered_count} Northern Ireland generators ({ni_capacity:.1f} MW)")
             logger.info(f"  (PyPSA-GB models Great Britain only, not the full UK)")
         
+        # Stations the scenario adds on top of the published fleet (fleet.added_stations_file).
+        thermal_data = append_added_stations(
+            thermal_data, network, scenario_config.get('fleet', {}).get('added_stations_file'),
+            _DIST_THERMAL_KM, logger,
+        )
+
         thermal_before = len(network.generators)
         network = add_thermal_generators(
             network,

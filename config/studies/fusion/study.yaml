@@ -1,0 +1,4 @@
+# A hypothetical 400 MW tokamak at West Burton on the 2024 system: one winter week without it, then with it at 40, 60
+# and 80% availability. Each case is the canonical Historical_2024_market on a shorter solve period.
+label: Fusion
+year: 2024

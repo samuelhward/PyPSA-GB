@@ -7,6 +7,7 @@ Marginal costs of generators (GBP/MWh electrical unless stated). Historical scen
 | Key | Default | Description |
 |---|---|---|
 | `nuclear_mc` | `10.0` | Marginal costs of generators (GBP/MWh electrical unless stated). Historical scenarios (modelled_year &lt;= 2024) use built-in historical lookup tables; future scenarios use the settings below unless a scenario overrides them. Nuclear marginal cost (GBP/MWh); overrides per-generator empirical values, since ELEXON nuclear bid prices reflect strategic behaviour, not short-run cost. |
+| `fusion_mc` | `10.0` | Fusion marginal cost (GBP/MWh). Assumption: the nuclear value; published estimates for net output are 4.4 to 26 USD/MWh (Schwartz et al., arXiv:2209.09373, Table 1). |
 | `fuel_prices` | (mapping) | Fallback fuel prices (GBP/MWh thermal) when neither historical tables nor FES prices are available. |
 | `fuel_prices.gas` | `35.0` |  |
 | `fuel_prices.coal` | `30.0` |  |

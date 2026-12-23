@@ -841,7 +841,7 @@ def apply_marginal_costs_to_network(network, fuel_prices, carbon_price,
 
     Priority for each generator:
       1. Protected carriers (load_shedding) -> skip
-      2. Nuclear -> config.nuclear_mc
+      2. Nuclear -> config.nuclear_mc; fusion -> config.fusion_mc
       3. Thermal + in thermal_empirical_mc -> daily empirical value
       4. Thermal + not in empirical -> formula x carrier_factor
       5. Renewable + in renewable_empirical_mc -> empirical value
@@ -865,6 +865,7 @@ def apply_marginal_costs_to_network(network, fuel_prices, carbon_price,
 
     # Nuclear MC
     nuclear_mc = mc_config.get('nuclear_mc', 10.0)
+    fusion_mc = mc_config.get('fusion_mc', 10.0)
 
     # Load thermal empirical MCs
     thermal_mc_file = (scenario_config or {}).get('_thermal_mc_file')
@@ -971,6 +972,9 @@ def apply_marginal_costs_to_network(network, fuel_prices, carbon_price,
         if carrier in ('nuclear', 'Nuclear', 'PWR', 'AGR'):
             mc = nuclear_mc
             source = 'nuclear_override'
+        elif carrier == 'fusion':
+            mc = fusion_mc
+            source = 'fusion_override'
         # 3. CP30 clean dispatchable assumptions
         elif carrier in cp30_mc_overrides and not future_case_enabled:
             mc = cp30_mc_overrides[carrier]

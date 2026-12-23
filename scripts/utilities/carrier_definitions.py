@@ -335,6 +335,15 @@ def get_carrier_definitions():
             'max_relative_growth': 0.0
         },
         
+        # Fusion
+        'fusion': {
+            'color': '#E7298A',  # Magenta
+            'nice_name': 'Fusion',
+            'co2_emissions': 0.0,  # Zero operational emissions
+            'max_growth': float('inf'),
+            'max_relative_growth': 0.0
+        },
+        
         # Hydrogen and Fuel Cells
         'H2': {
             'color': '#00CED1',  # Dark turquoise

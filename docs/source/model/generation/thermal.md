@@ -76,6 +76,22 @@ With `fleet.fes_supply.enabled` (the FES long-range studies, `scripts/generators
   (carrier, licence area) sum to FES's total exactly.
 - Declared buses are restored after the generic placement corrections, so they survive.
 
+### Added stations: fusion
+
+`fleet.added_stations_file` names a CSV of stations to add on top of the published fleet, in any year and on any
+network. Each row gives a name, carrier, net capacity, WGS84 coordinates and source, and goes to the nearest bus
+(`scripts/generators/added_stations.py`). Nothing in the published fleet makes way for them.
+
+Fusion uses it. A fusion plant is a generator of carrier `fusion` with its **net** output as `p_nom`, so the power it
+uses on site is already taken off. What it draws from the grid while shut down or starting is not modelled. Planned
+tokamaks pause for minutes between pulses (one minute in 16 for
+[ARC](https://www.cambridge.org/core/product/B472B3A64EF71DA1899B9EFB65D7C390/core-reader)), which is shorter than the
+model's timestep, so pulsing belongs in the availability factor and not in the dispatch.
+
+The `fusion` study (`config/studies/fusion/`) puts a hypothetical 400 MW tokamak at West Burton on the 2024 system at 40,
+60 and 80% availability, beside a baseline without it. Its availability cap and floor are equal, so it runs flat out.
+The availabilities are test values, not forecasts.
+
 ### Availability and operating limits
 
 The model has no unit commitment. Thermal operation is limited by linear constraints:
@@ -153,7 +169,8 @@ efficiencies and `unit_efficiency_overrides` single units. Gas with CCS emits 10
 **Order of precedence for each generator:**
 
 1. load shedding and other protected carriers keep their price;
-2. nuclear takes `marginal_costs.nuclear_mc` (its bids in the balancing mechanism reflect strategy, not short-run cost);
+2. nuclear takes `marginal_costs.nuclear_mc` (its bids in the balancing mechanism reflect strategy, not short-run cost)
+   and fusion takes `marginal_costs.fusion_mc`;
 3. a thermal unit with an empirical marginal cost (historical calibration from Elexon data,
    `marginal_costs.empirical_calibration`) takes it;
 4. other thermal units take the formula, optionally times a carrier correction factor
@@ -196,6 +213,7 @@ rises from nuclear and biomass through CCGTs to OCGTs, gas engines and oil.
 | Capacity Market register (gas retention) | `data/market/capacity_market/` |
 | ESPENI (historical nuclear) | `data/demand/espeni.csv` |
 | TEC register | `data/generators/tec-register-02-september-2025.csv` |
+| Added stations (fusion study) | `data/generators/fusion_stations.csv` |
 
 The gas schedule's Capacity Market and FES columns are rebuilt by `scripts/CP30/build_gas_station_schedule.py`, and
 rule `verify_CP30_gas_station_schedule` checks them against the register. See {doc}`/reference/data/data_sources`.
@@ -216,6 +234,8 @@ rule `verify_CP30_gas_station_schedule` checks them against the register. See {d
 | `marginal_costs.future_costs.gas_price_override_pence_per_therm` | `null` (CP30: 100.68) | gas price, p/therm |
 | `marginal_costs.future_costs.gas_emission_factor_basis` | `gross_cv` (CP30: `net_cv`) | gas emission factor basis |
 | `marginal_costs.nuclear_mc` | 10.0 | nuclear marginal cost, GBP/MWh |
+| `marginal_costs.fusion_mc` | 10.0 | fusion marginal cost, GBP/MWh (assumed) |
+| `fleet.added_stations_file` | `null` | CSV of stations added on top of the published fleet |
 | `marginal_costs.byproduct_adjustments` | EfW gate fee, CHP heat credit | by-product treatment |
 | `marginal_costs.biofuel_subsidy.enabled` | `false` | deduct ROC income from biofuels |
 
