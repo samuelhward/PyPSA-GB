@@ -865,7 +865,7 @@ def apply_marginal_costs_to_network(network, fuel_prices, carbon_price,
 
     # Nuclear MC
     nuclear_mc = mc_config.get('nuclear_mc', 10.0)
-    fusion_mc = mc_config.get('fusion_mc', 10.0)
+    fusion_mc = mc_config.get('fusion_mc', 12.0)
 
     # Load thermal empirical MCs
     thermal_mc_file = (scenario_config or {}).get('_thermal_mc_file')

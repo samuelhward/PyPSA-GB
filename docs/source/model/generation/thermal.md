@@ -88,9 +88,10 @@ tokamaks pause for minutes between pulses (one minute in 16 for
 [ARC](https://www.cambridge.org/core/product/B472B3A64EF71DA1899B9EFB65D7C390/core-reader)), which is shorter than the
 model's timestep, so pulsing belongs in the availability factor and not in the dispatch.
 
-The `fusion` study (`config/studies/fusion/`) puts a hypothetical 400 MW tokamak at West Burton on the 2024 system at 40,
-60 and 80% availability, beside a baseline without it. Its availability cap and floor are equal, so it runs flat out.
-The availabilities are test values, not forecasts.
+The `fusion` study (`config/studies/fusion/`) puts a hypothetical 400 MW tokamak at West Burton on the 2024 system, beside
+a baseline without it. The plant is always available, an optimistic assumption, and has no minimum output, so the market
+dispatches it on `marginal_costs.fusion_mc` and it runs only when the price covers that. In the balancing mechanism it takes
+the default markup and discount, so it has no bid for being hard to turn down, as nuclear has.
 
 ### Availability and operating limits
 
@@ -234,7 +235,7 @@ rule `verify_CP30_gas_station_schedule` checks them against the register. See {d
 | `marginal_costs.future_costs.gas_price_override_pence_per_therm` | `null` (CP30: 100.68) | gas price, p/therm |
 | `marginal_costs.future_costs.gas_emission_factor_basis` | `gross_cv` (CP30: `net_cv`) | gas emission factor basis |
 | `marginal_costs.nuclear_mc` | 10.0 | nuclear marginal cost, GBP/MWh |
-| `marginal_costs.fusion_mc` | 10.0 | fusion marginal cost, GBP/MWh (assumed) |
+| `marginal_costs.fusion_mc` | 12.0 | fusion marginal cost, GBP/MWh (assumed) |
 | `fleet.added_stations_file` | `null` | CSV of stations added on top of the published fleet |
 | `marginal_costs.byproduct_adjustments` | EfW gate fee, CHP heat credit | by-product treatment |
 | `marginal_costs.biofuel_subsidy.enabled` | `false` | deduct ROC income from biofuels |

@@ -50,7 +50,7 @@ def test_fusion_station_reaches_the_network_at_its_nearest_bus(network, fleet):
     assert (plant["carrier"], plant["bus"], plant["p_nom"]) == ("fusion", "Keadby", 400.0)
 
 
-@pytest.mark.parametrize("config, expected", [({}, 10.0), ({"marginal_costs": {"fusion_mc": 4.0}}, 4.0)])
+@pytest.mark.parametrize("config, expected", [({}, 12.0), ({"marginal_costs": {"fusion_mc": 4.0}}, 4.0)])
 def test_fusion_takes_its_own_marginal_cost(network, config, expected):
     network.add("Generator", "tokamak", bus="Keadby", carrier="fusion", p_nom=400.0)
     apply_marginal_costs_to_network(network, {}, 85.0, config)
@@ -58,7 +58,7 @@ def test_fusion_takes_its_own_marginal_cost(network, config, expected):
 
 
 def test_code_default_is_the_base_default():
-    assert load_defaults()["marginal_costs"]["fusion_mc"] == 10.0
+    assert load_defaults()["marginal_costs"]["fusion_mc"] == 12.0
 
 
 @pytest.mark.parametrize("change, message", [

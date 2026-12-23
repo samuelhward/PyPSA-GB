@@ -1,6 +1,5 @@
-# The four cases differ only in the added station and its availability. fusion's cap and floor are equal, so the plant
-# runs flat out at that share of its 400 MW. The cap is an average: it includes maintenance and the gaps between
-# pulses, which are shorter than the model's hourly step.
+# The two cases differ only in the added station. It is always available and has no minimum output: the wholesale market
+# and the balancing mechanism dispatch it on its marginal cost (marginal_costs.fusion_mc), like any other plant.
 
 Fusion_2024_baseline:
   description: 'Fusion: 10-16 February 2024 without fusion, Reduced network, wholesale market and balancing'
@@ -8,38 +7,9 @@ Fusion_2024_baseline:
   solve_period:
     start: 2024-02-10 00:00
     end: 2024-02-16 23:00
-  thermal:
-    availability_factors:
-      enabled: true          # in the baseline too, so the cases differ by fusion alone
 
-Fusion_2024_tokamak_A40:
-  description: 'Fusion: as the baseline, with a 400 MW tokamak at 40% availability'
+Fusion_2024_tokamak:
+  description: 'Fusion: as the baseline, with a 400 MW tokamak at West Burton'
   inherits: Fusion_2024_baseline
   fleet:
     added_stations_file: data/generators/fusion_stations.csv
-  thermal:
-    availability_factors:
-      factors:
-        fusion: 0.40
-      min_output:
-        fusion: 0.40
-
-Fusion_2024_tokamak_A60:
-  description: 'Fusion: as the baseline, with a 400 MW tokamak at 60% availability'
-  inherits: Fusion_2024_tokamak_A40
-  thermal:
-    availability_factors:
-      factors:
-        fusion: 0.60
-      min_output:
-        fusion: 0.60
-
-Fusion_2024_tokamak_A80:
-  description: 'Fusion: as the baseline, with a 400 MW tokamak at 80% availability'
-  inherits: Fusion_2024_tokamak_A40
-  thermal:
-    availability_factors:
-      factors:
-        fusion: 0.80
-      min_output:
-        fusion: 0.80
