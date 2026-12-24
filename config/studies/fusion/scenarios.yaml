@@ -13,3 +13,18 @@ Fusion_2024_tokamak:
   inherits: Fusion_2024_baseline
   fleet:
     added_stations_file: data/generators/fusion_stations.csv
+
+# 9-15 April: the week of 2024 with the lowest average market index price (24.7 GBP/MWh), below fusion's marginal cost
+# in 72 of its 168 hours, with about twice the median week's wind.
+Fusion_2024_windy_baseline:
+  description: 'Fusion: 9-15 April 2024, a windy low-price week, without fusion'
+  inherits: Fusion_2024_baseline
+  solve_period:
+    start: 2024-04-09 00:00
+    end: 2024-04-15 23:00
+
+Fusion_2024_windy_tokamak:
+  description: 'Fusion: as the windy baseline, with a 400 MW tokamak at West Burton'
+  inherits: Fusion_2024_windy_baseline
+  fleet:
+    added_stations_file: data/generators/fusion_stations.csv
