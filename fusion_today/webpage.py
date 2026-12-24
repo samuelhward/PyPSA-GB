@@ -36,6 +36,17 @@ MODEL_WEEKS = [
      "hourly": "fusion-windy-week/hourly_results_2024-04-09_to_15.csv",
      "without": "fusion-windy-week/Fusion_2024_windy_baseline",
      "with": "fusion-windy-week/Fusion_2024_windy_tokamak"},
+    # The model can only price a start in balancing as a surcharge on every hour fusion wasn't scheduled. It isn't a
+    # real cost, so it comes off the model's balancing cost, and the start that happened is counted once.
+    {"id": "windy-limits", "title": "Same windy week, with limits on starting and stopping",
+     "dates": "9 to 15 April 2024",
+     "note": "Here the plant can't run below half output, must stay on or off for at least 10 hours, and pays £32k "
+             "each time it starts. That changed little: the operator wanted it running all week, so it started once "
+             "and never stopped. Five hours count twice, as half sold and half switched on.",
+     "hourly": "fusion-windy-week/hourly_results_limits_2024-04-09_to_15.csv",
+     "without": "fusion-windy-week/Fusion_2024_windy_baseline",
+     "with": "fusion-windy-week/Fusion_2024_windy_tokamak_limits",
+     "start_cost_gbp": 32000, "balancing_surcharge": 16},
 ]
 RUNNING_COST = 12.0  # GBP/MWh, as in the PyPSA-GB fusion study
 OFFER_PRICE = 13.2  # GBP/MWh paid when the operator switches fusion on
@@ -147,13 +158,17 @@ def model_week(spec: dict, results: Path) -> dict:
 
     revenue = sum(h["revenue"] for h in hours)
     generated = sum(h["sold"] + h["up"] for h in hours)
+    start_cost = spec.get("start_cost_gbp", 0)
+    surcharge = spec.get("balancing_surcharge", 0) * sum(h["up"] for h in hours)
     return {
-        "id": spec["id"], "title": spec["title"], "dates": spec["dates"], "hours": hours,
+        "id": spec["id"], "title": spec["title"], "dates": spec["dates"], "note": spec.get("note", ""),
+        "hours": hours,
         "hours_sold": sum(h["sold"] > 0 for h in hours), "hours_switched_on": sum(h["up"] > 0 for h in hours),
-        "revenue_gbp": revenue, "profit_gbp": revenue - generated * RUNNING_COST,
+        "revenue_gbp": revenue, "profit_gbp": revenue - generated * RUNNING_COST - start_cost,
+        "start_cost_gbp": start_cost,
         "gas_change_mwh": gas_mwh(results / f"{spec['with']}_balancing.nc")
         - gas_mwh(results / f"{spec['without']}_balancing.nc"),
-        "balancing_cost_change_gbp": balancing_cost(spec["with"]) - balancing_cost(spec["without"]),
+        "balancing_cost_change_gbp": balancing_cost(spec["with"]) - surcharge - balancing_cost(spec["without"]),
         "model_price_average": mean([h["price"] for h in hours]),
         "real_price_average": mean([float(r["actual_market_index_price_gbp_mwh"]) for r in rows]),
     }

@@ -50,5 +50,5 @@ def test_model_weeks_add_up():
     for week in json.loads((WEB / "data" / "weeks.json").read_text()):
         assert len(week["hours"]) == 168
         generated = sum(h["sold"] + h["up"] - h["down"] for h in week["hours"])
-        assert week["profit_gbp"] == pytest.approx(week["revenue_gbp"] - 12 * generated)
+        assert week["profit_gbp"] == pytest.approx(week["revenue_gbp"] - 12 * generated - week["start_cost_gbp"])
         assert week["revenue_gbp"] == pytest.approx(sum(h["revenue"] for h in week["hours"]))

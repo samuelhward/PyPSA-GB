@@ -39,6 +39,7 @@ const price = p => `${p < 0 ? '−' : ''}£${Math.abs(p).toFixed(2)}`;
 const hoursText = h => `${h % 1 ? h.toFixed(1) : h} hour${h === 1 ? '' : 's'}`;
 
 const state = s => s.down > 0 ? 'down' : s.up > 0 ? 'up' : s.sold > 0 ? 'sold' : 'off';
+const stateText = s => s.up > 0 && s.sold > 0 ? 'Part sold, part switched on by the grid operator' : STATE_TEXT[state(s)];
 const STATE_TEXT = { sold: 'Sold and ran', down: 'Sold, then turned down', up: 'Switched on by the grid operator', off: 'Off: price below its running cost' };
 
 function figures(list, items) {
@@ -99,10 +100,10 @@ function drawChart(svg, slots, { full, low, high, cost, ticks, name, label }) {
     cross.setAttribute('x1', middle);
     cross.setAttribute('x2', middle);
     cross.setAttribute('visibility', 'visible');
-    tip.replaceChildren(el('b', `${price(s.price)}/MWh`), el('div', label(s)), el('div', STATE_TEXT[state(s)]),
+    tip.replaceChildren(el('b', `${price(s.price)}/MWh`), el('div', label(s)), el('div', stateText(s)),
       el('div', `Earned ${money(s.revenue)}`));
     tip.hidden = false;
-    svg.setAttribute('aria-label', `${label(s)}: price ${price(s.price)} per MWh. ${STATE_TEXT[state(s)]}. Earned ${money(s.revenue)}.`);
+    svg.setAttribute('aria-label', `${label(s)}: price ${price(s.price)} per MWh. ${stateText(s)}. Earned ${money(s.revenue)}.`);
     const place = box.left + middle + 14;
     tip.style.left = `${place + tip.offsetWidth > innerWidth - 8 ? Math.max(8, place - tip.offsetWidth - 28) : place}px`;
     tip.style.top = `${Math.max(8, box.top + top)}px`;
@@ -211,21 +212,23 @@ function showWeeks(weeks) {
     const box = el('div', '', 'week'), bleed = el('div', '', 'bleed'), list = el('dl', '', 'figures');
     const svg = svgEl('svg', { id: `week-${w.id}`, class: 'chart', tabindex: 0, role: 'img' });
     figures(list, [
-      ['left after running costs', money(w.profit_gbp)],
+      [w.start_cost_gbp ? 'left after running and start-up costs' : 'left after running costs', money(w.profit_gbp)],
       [`of ${w.hours.length} hours sold in the market`, String(w.hours_sold)],
       ['hours switched on by the operator', String(w.hours_switched_on)],
       ['change in gas output', `${w.gas_change_mwh < 0 ? '−' : '+'}${Math.abs(w.gas_change_mwh / 1000).toFixed(0)} GWh`],
       ['change in cost of balancing the grid', `${w.balancing_cost_change_gbp > 0 ? '+' : ''}${money(w.balancing_cost_change_gbp)}`],
     ]);
     bleed.append(svg);
-    box.append(el('h3', `${w.title}, ${w.dates}`), list, bleed);
+    box.append(el('h3', `${w.title}, ${w.dates}`));
+    if (w.note) box.append(el('p', w.note));
+    box.append(list, bleed);
     return box;
   }));
   weeks.forEach(w => chart($(`week-${w.id}`), w.hours, {
     full: 400, low: 0, high, cost: 12, ticks: weekTicks, label: h => weekday.format(new Date(h.start)),
     name: `Hourly model price and what fusion earned, ${w.dates}. Use the arrow keys to read each hour.`,
   }));
-  $('model-prices').textContent = `Its prices miss the real ones: ${weeks.map(w =>
+  $('model-prices').textContent = `Its prices miss the real ones: ${weeks.filter(w => !w.start_cost_gbp).map(w =>
     `£${Math.round(w.model_price_average)} against £${Math.round(w.real_price_average)} per MWh in the ${w.title.toLowerCase()}`).join(', and ')}.`;
 }
 
