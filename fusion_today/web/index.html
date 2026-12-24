@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fusion today</title>
-<meta name="claude:search" content="Shows how a hypothetical 400 MW fusion power plant would have done on the British grid on the latest day with data, using real half-hourly prices. The reader compares days, then sees two 2024 weeks from a full grid model. White page with a large magenta price chart and a dark plum section. An energy market dashboard.">
+<meta name="claude:search" content="Shows how a hypothetical 400 MW fusion power plant would have done on the British grid on the latest day with data, using real half-hourly prices. The reader compares days, then sees two 2024 weeks from a full grid model checked against the real grid. White page with a large magenta price chart and a dark plum section. An energy market dashboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -42,19 +42,12 @@
 </section>
 
 <section class="band model" id="model">
-  <h2>In a full grid model, a windy week almost wipes out the margin</h2>
+  <h2>A full grid model backs fusion in winter, but gets a windy week wrong</h2>
   <div class="two">
     <p class="lead">Real prices can't show how the grid would react to a new plant. So these two weeks from 2024 were run through PyPSA-GB, a model of the whole British power system, with and without fusion.</p>
-    <p class="lead"><strong>Compare these weeks with each other, not with the days above.</strong> The model sets its own prices and pays for balancing differently, so the pounds aren't on the same footing.</p>
+    <p class="lead"><strong>Don't compare these pounds with the days above.</strong> The model sets its own prices and pays for balancing differently, so they aren't on the same footing.</p>
   </div>
-  <ul class="legend">
-    <li><i class="k-sold"></i>Sold in the wholesale market</li>
-    <li><i class="k-up"></i>Switched on by the grid operator</li>
-    <li><i class="k-price"></i>Model's wholesale price</li>
-  </ul>
   <div id="weeks"></div>
-  <h3 class="aside">Why the windy week pays so little</h3>
-  <p>In the windy week, wind, nuclear and other cheaper plants covered demand on their own for most hours, so fusion couldn't sell. The operator then paid it to run anyway, because power lines from the north were full and it was cheaper than gas. At £13.20 a unit against £12 of running cost, that leaves very little.</p>
 </section>
 
 <section class="band">
@@ -63,9 +56,9 @@
     <div>
       <h3>The plant is imaginary</h3>
       <ul>
-        <li>It makes 400 MW, costs £12/MWh to run and never breaks down. That last one is generous.</li>
+        <li>It makes 400 MW, costs £12/MWh to run and never breaks down. Studies expect fusion plants to be <a href="https://arxiv.org/abs/2405.01514">available 75% to 85%</a> of the time.</li>
         <li>Building it is not counted. Every “after running costs” figure still has to pay for the plant.</li>
-        <li>It starts and stops freely, except in the last model case. A real tokamak probably couldn't.</li>
+        <li>It starts and stops freely. <a href="https://arxiv.org/abs/2209.09373">Published limits for fusion</a> exist, but aren't in these results yet.</li>
       </ul>
     </div>
     <div>
@@ -76,13 +69,12 @@
       </ul>
     </div>
     <div>
-      <h3>The model weeks are rougher</h3>
+      <h3>The model has known faults</h3>
       <ul>
-        <li id="model-prices"></li>
-        <li>In the windy week it cuts nuclear to about 2 GW on average, which real reactors rarely do.</li>
-        <li>It pays fusion £13.20/MWh to switch on, when power there was worth £72 or more. A real owner would ask for more.</li>
-        <li>The limits on starting and stopping are borrowed from nuclear fission. We found none published for fusion.</li>
+        <li>In the winter week its prices ran high, so fusion's revenue is about 15% too high.</li>
+        <li>In the windy week it cut nuclear to 2.0 GW on average. The real fleet ran at 5.2 GW.</li>
         <li>Imports are fixed at what really happened, so fusion can only replace British plants.</li>
+        <li>Two weeks are not a year. They say nothing about summer or future grids.</li>
       </ul>
     </div>
   </div>

@@ -39,7 +39,6 @@ const price = p => `${p < 0 ? '−' : ''}£${Math.abs(p).toFixed(2)}`;
 const hoursText = h => `${h % 1 ? h.toFixed(1) : h} hour${h === 1 ? '' : 's'}`;
 
 const state = s => s.down > 0 ? 'down' : s.up > 0 ? 'up' : s.sold > 0 ? 'sold' : 'off';
-const stateText = s => s.up > 0 && s.sold > 0 ? 'Part sold, part switched on by the grid operator' : STATE_TEXT[state(s)];
 const STATE_TEXT = { sold: 'Sold and ran', down: 'Sold, then turned down', up: 'Switched on by the grid operator', off: 'Off: price below its running cost' };
 
 function figures(list, items) {
@@ -51,7 +50,8 @@ function figures(list, items) {
 }
 
 // Columns show what the plant was paid per MWh of its capacity, so their area is its revenue. The line is the price.
-function drawChart(svg, slots, { full, low, high, cost, ticks, name, label }) {
+// With `compare`, there are no columns: a second line shows the real price instead.
+function drawChart(svg, slots, { full, low, high, cost, ticks, name, label, compare = false }) {
   const width = svg.clientWidth, height = svg.clientHeight, left = 42, top = 14, bottom = 26;
   if (!width) return;
   const step = (width - left) / slots.length;
@@ -68,7 +68,7 @@ function drawChart(svg, slots, { full, low, high, cost, ticks, name, label }) {
       svgEl('text', { x: left - 8, y: y(v) + 4, 'text-anchor': 'end' }, `${v < 0 ? '−' : ''}£${Math.abs(v)}`));
   }
   // Neighbouring half-hours in the same state are joined into one shape.
-  for (let i = 0; i < slots.length;) {
+  for (let i = 0; !compare && i < slots.length;) {
     const kind = state(slots[i]);
     let j = i, path = `M${x(i)} ${y(0)}`;
     for (; j < slots.length && state(slots[j]) === kind; j++) {
@@ -82,8 +82,10 @@ function drawChart(svg, slots, { full, low, high, cost, ticks, name, label }) {
     }
     i = j;
   }
-  svg.append(svgEl('path', { class: 'price', d: slots.map((s, i) => `${i ? 'L' : 'M'}${x(i)} ${y(s.price)}L${x(i + 1)} ${y(s.price)}`).join('') }),
-    svgEl('line', { x1: left, x2: width, y1: y(cost), y2: y(cost), class: 'halo' }),
+  const line = key => slots.map((s, i) => `${i ? 'L' : 'M'}${x(i)} ${y(s[key])}L${x(i + 1)} ${y(s[key])}`).join('');
+  if (compare) svg.append(svgEl('path', { class: 'price real', d: line('real') }));
+  svg.append(svgEl('path', { class: 'price', d: line('price') }),
+    svgEl('line', { x1: left, x2: width, y1: y(cost), y2: y(cost), class: compare ? 'cost' : 'halo' }),
     svgEl('line', { x1: left, x2: width, y1: y(cost), y2: y(cost), class: 'cost' }));
   ticks(slots).forEach(([i, text]) => {
     if (x(i) < width - 34) svg.append(svgEl('text', { x: x(i), y: height - 7 }, text));
@@ -100,10 +102,12 @@ function drawChart(svg, slots, { full, low, high, cost, ticks, name, label }) {
     cross.setAttribute('x1', middle);
     cross.setAttribute('x2', middle);
     cross.setAttribute('visibility', 'visible');
-    tip.replaceChildren(el('b', `${price(s.price)}/MWh`), el('div', label(s)), el('div', stateText(s)),
-      el('div', `Earned ${money(s.revenue)}`));
+    const [first, ...rest] = compare
+      ? [`${price(s.real)}/MWh real`, `${price(s.price)}/MWh in the model`, label(s)]
+      : [`${price(s.price)}/MWh`, label(s), STATE_TEXT[state(s)], `Earned ${money(s.revenue)}`];
+    tip.replaceChildren(el('b', first), ...rest.map(text => el('div', text)));
     tip.hidden = false;
-    svg.setAttribute('aria-label', `${label(s)}: price ${price(s.price)} per MWh. ${stateText(s)}. Earned ${money(s.revenue)}.`);
+    svg.setAttribute('aria-label', [first, ...rest].join('. '));
     const place = box.left + middle + 14;
     tip.style.left = `${place + tip.offsetWidth > innerWidth - 8 ? Math.max(8, place - tip.offsetWidth - 28) : place}px`;
     tip.style.top = `${Math.max(8, box.top + top)}px`;
@@ -206,30 +210,52 @@ function showDay(day, index) {
   $('attribution').textContent = `${day.attribution.join('. ')}.`;
 }
 
+function legend(items) {
+  const list = el('ul', '', 'legend');
+  list.append(...items.map(([key, text]) => {
+    const item = el('li');
+    item.append(el('i', '', `k-${key}`), text);
+    return item;
+  }), el('li', 'Dashed line: £12 running cost'));
+  return list;
+}
+
 function showWeeks(weeks) {
-  const high = Math.max(...weeks.flatMap(w => w.hours.map(h => h.price))) * 1.05;
+  const high = Math.max(...weeks.flatMap(w => w.hours.map(h => Math.max(h.price, h.real ?? 0)))) * 1.05;
+  const signed = (value, text) => `${value > 0 ? '+' : ''}${text}`;
   $('weeks').replaceChildren(...weeks.map(w => {
     const box = el('div', '', 'week'), bleed = el('div', '', 'bleed'), list = el('dl', '', 'figures');
-    const svg = svgEl('svg', { id: `week-${w.id}`, class: 'chart', tabindex: 0, role: 'img' });
-    figures(list, [
-      [w.start_cost_gbp ? 'left after running and start-up costs' : 'left after running costs', money(w.profit_gbp)],
-      [`of ${w.hours.length} hours sold in the market`, String(w.hours_sold)],
-      ['hours switched on by the operator', String(w.hours_switched_on)],
+    const all = w.hours.length;
+    figures(list, w.earnings_hold ? [
+      [`of ${all} hours sold in the market`, String(w.hours_sold)],
+      ['left after running costs, at model prices', money(w.profit_gbp)],
+      ['the same at real prices', money(w.profit_at_real_prices_gbp)],
       ['change in gas output', `${w.gas_change_mwh < 0 ? '−' : '+'}${Math.abs(w.gas_change_mwh / 1000).toFixed(0)} GWh`],
-      ['change in cost of balancing the grid', `${w.balancing_cost_change_gbp > 0 ? '+' : ''}${money(w.balancing_cost_change_gbp)}`],
+      ['change in cost of balancing the grid', signed(w.balancing_cost_change_gbp, money(w.balancing_cost_change_gbp))],
+    ] : [
+      [`of ${all} hours sold in the model`, String(w.hours_sold)],
+      [`of ${all} hours when the real price covered its cost`, String(w.real_hours_above_cost)],
+      ['average price in the model, per MWh', `£${Math.round(w.model_price_average)}`],
+      ['average real price, per MWh', `£${Math.round(w.real_price_average)}`],
     ]);
-    bleed.append(svg);
-    box.append(el('h3', `${w.title}, ${w.dates}`));
-    if (w.note) box.append(el('p', w.note));
-    box.append(list, bleed);
+    bleed.append(svgEl('svg', { id: `week-${w.id}`, class: 'chart', tabindex: 0, role: 'img' }));
+    box.append(el('h3', `${w.title}, ${w.dates}: ${w.earnings_hold ? 'the result holds' : 'earnings not shown'}`));
+    box.append(el('p', w.earnings_hold
+      ? 'Fusion ran flat out, and would have at real prices too. It mostly replaced gas.'
+      : "The model's prices were too low on average and missed the real peaks, so what fusion earned in it can't be trusted. We don't know the cause yet."));
+    box.append(list, legend(w.earnings_hold
+      ? [['sold', 'Sold in the wholesale market'], ['price', "Model's wholesale price"]]
+      : [['real', 'Real wholesale price'], ['price', "Model's wholesale price"]]), bleed);
+    if (!w.earnings_hold) {
+      box.append(el('p', `One part does hold: the grid needed extra power near demand, because lines from the north were full. Gas plants were turned up by at least 400 MW in ${w.gas_turned_up_hours} of ${all} hours in the model, and ${w.real_gas_turned_up_hours} in reality. Some of that was for grid stability, so fusion wouldn't have been picked every time.`));
+    }
     return box;
   }));
   weeks.forEach(w => chart($(`week-${w.id}`), w.hours, {
-    full: 400, low: 0, high, cost: 12, ticks: weekTicks, label: h => weekday.format(new Date(h.start)),
-    name: `Hourly model price and what fusion earned, ${w.dates}. Use the arrow keys to read each hour.`,
+    full: 400, low: Math.min(0, ...w.hours.map(h => h.real ?? 0)) * 1.05, high, cost: 12, ticks: weekTicks,
+    compare: !w.earnings_hold, label: h => weekday.format(new Date(h.start)),
+    name: `${w.earnings_hold ? 'Hourly model price and what fusion earned' : 'Hourly price in the model and in reality'}, ${w.dates}. Use the arrow keys to read each hour.`,
   }));
-  $('model-prices').textContent = `Its prices miss the real ones: ${weeks.filter(w => !w.start_cost_gbp).map(w =>
-    `£${Math.round(w.model_price_average)} against £${Math.round(w.real_price_average)} per MWh in the ${w.title.toLowerCase()}`).join(', and ')}.`;
 }
 
 async function start() {

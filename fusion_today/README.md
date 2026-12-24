@@ -33,7 +33,8 @@ python -m fusion_today.webpage build --days DIR --out SITE   # or write a static
 
 It shows the latest day, the six before it and three fixed comparison days (`COMPARISON_DAYS`). Below them are the
 PyPSA-GB model weeks in `web/data/weeks.json`. To add a week, add an entry to `MODEL_WEEKS` and run
-`python -m fusion_today.webpage weeks --results DIR` on a folder of solved results. The two parts use different methods,
+`python -m fusion_today.webpage weeks --results DIR` on a folder of solved results. Set `earnings_hold` to False for a week
+whose market failed the benchmark: the page then compares its prices with real ones and shows no earnings. The two parts use different methods,
 so the page keeps them apart.
 
 ## Where the data comes from

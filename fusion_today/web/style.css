@@ -36,7 +36,8 @@ a { color: inherit }
 .k-sold { background: var(--fusion) }
 .k-up { background: var(--operator) }
 .k-down { background: repeating-linear-gradient(45deg, var(--fusion) 0 2px, transparent 2px 6px); outline: 1px solid var(--fusion); outline-offset: -1px }
-.legend .k-price { height: 2px; border-radius: 0; background: var(--ink); vertical-align: 4px }
+.legend .k-price, .legend .k-real { height: 2px; border-radius: 0; background: var(--ink); vertical-align: 4px }
+.legend .k-real { background: var(--operator) }
 
 .bleed { margin-right: calc(-1 * var(--gutter)) }
 .chart { display: block; width: 100%; height: clamp(250px, 40vw, 380px); margin-top: 10px; touch-action: pan-y }
@@ -48,6 +49,7 @@ a { color: inherit }
 .chart .cost { stroke: var(--soft); stroke-width: 1.5; stroke-dasharray: 6 4 }
 .chart .halo { stroke: var(--bg); stroke-width: 3.5 }
 .chart .price { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round }
+.chart .real { stroke: var(--operator) }
 .chart .sold { fill: var(--fusion) }
 .chart .up { fill: var(--operator) }
 .chart .cross { stroke: var(--ink) }
@@ -78,12 +80,10 @@ th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: l
 
 .model { color-scheme: dark; background: #26102f; color: #f7eef9; --bg: #26102f; --ink: #f7eef9; --soft: #c3b1cb; --line: #4a3355; --fusion: #e8408f; --operator: #9887ef }
 .model > h2 { max-width: 24ch; font-size: clamp(30px, 4.4vw, 46px); margin-bottom: 14px }
-.model .legend { margin-top: 24px }
 .week { margin-top: 34px }
 .week .chart { height: clamp(180px, 24vw, 250px) }
 .week .figures dd { font-size: 28px }
 .week .figures { margin-top: 12px }
-.aside { margin-top: 26px }
 
 section ul:not(.legend) { margin: 0; padding-left: 18px }
 section li + li { margin-top: 6px }
