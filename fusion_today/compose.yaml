@@ -1,0 +1,33 @@
+# docker compose run --rm pipeline          yesterday, once
+# docker compose up -d scheduler            every morning
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: fusion
+      POSTGRES_USER: fusion
+      POSTGRES_PASSWORD: fusion  # local only: the port is not published
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: pg_isready -U fusion
+      interval: 2s
+      retries: 30
+
+  pipeline: &pipeline
+    build: .
+    environment:
+      DATABASE_URL: postgresql://fusion:fusion@db/fusion
+    volumes: [results:/out]
+    depends_on:
+      db: {condition: service_healthy}
+    profiles: [manual]
+
+  scheduler:
+    <<: *pipeline
+    command: [schedule, --out, /out]
+    restart: unless-stopped
+    profiles: [daily]
+
+volumes:
+  db:
+  results:
