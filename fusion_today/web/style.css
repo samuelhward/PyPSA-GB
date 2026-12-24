@@ -1,0 +1,93 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #170a1d);
+  --ink: light-dark(#26102f, #f7eef9);
+  --soft: light-dark(#6b5a72, #b9a6c1);
+  --line: light-dark(#e9e2ec, #3a2743);
+  --fusion: light-dark(#e0197d, #e8408f);
+  --operator: light-dark(#6a4ce2, #9887ef);
+  --other: light-dark(#c9bccf, #5d4868);
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Instrument Sans", system-ui, sans-serif; overflow-x: clip }
+.band { --gutter: max(16px, 5vw, (100vw - 1240px) / 2); padding: clamp(28px, 4vw, 56px) var(--gutter) }
+h1, h2 { font-family: "Sofia Sans Condensed", "Arial Narrow", sans-serif; font-weight: 800; line-height: 1.05; margin: 0; text-wrap: balance }
+h1 { font-size: clamp(36px, 6vw, 60px); max-width: 20ch }
+h2 { font-size: clamp(25px, 3vw, 34px) }
+h3 { font-size: 17px; margin: 0 0 8px }
+p { margin: 6px 0 0; max-width: 68ch }
+a { color: inherit }
+.lead { font-size: 17px }
+.top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 8px 56px }
+#when, .charthead p, .bars + p, .two > div > p { color: var(--soft) }
+#when { margin: 0 0 8px }
+
+.figures { display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 18px 0 0 }
+.figures div { display: flex; flex-direction: column-reverse; justify-content: flex-end }
+.figures dd { margin: 0; font: 800 34px/1.1 "Sofia Sans Condensed", "Arial Narrow", sans-serif }
+.figures dt { color: var(--soft); font-size: 14px }
+
+.charthead { margin-top: 30px }
+.charthead h2 { font-size: 22px }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 20px; list-style: none; padding: 0; margin: 10px 0 0; font-size: 14px }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 7px; vertical-align: -2px }
+.k-sold { background: var(--fusion) }
+.k-up { background: var(--operator) }
+.k-down { background: repeating-linear-gradient(45deg, var(--fusion) 0 2px, transparent 2px 6px); outline: 1px solid var(--fusion); outline-offset: -1px }
+.legend .k-price { height: 2px; border-radius: 0; background: var(--ink); vertical-align: 4px }
+
+.bleed { margin-right: calc(-1 * var(--gutter)) }
+.chart { display: block; width: 100%; height: clamp(250px, 40vw, 380px); margin-top: 10px; touch-action: pan-y }
+.chart:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--operator); outline-offset: 2px }
+.chart text { fill: var(--soft); font-size: 13px }
+.chart .note { fill: var(--ink) }
+.chart .grid { stroke: var(--line) }
+.chart .zero { stroke: var(--soft) }
+.chart .cost { stroke: var(--soft); stroke-width: 1.5; stroke-dasharray: 6 4 }
+.chart .halo { stroke: var(--bg); stroke-width: 3.5 }
+.chart .price { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round }
+.chart .sold { fill: var(--fusion) }
+.chart .up { fill: var(--operator) }
+.chart .cross { stroke: var(--ink) }
+.chart .hatch { stroke: var(--fusion); stroke-width: 2.5 }
+
+#tip { position: fixed; z-index: 2; pointer-events: none; background: var(--ink); color: var(--bg); padding: 8px 12px; border-radius: 6px; font-size: 14px; max-width: 240px }
+#tip b { display: block; font-size: 16px }
+
+details { margin-top: 14px }
+summary { cursor: pointer; padding: 10px 0; color: var(--soft) }
+.scroll { overflow-x: auto; max-height: 420px }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px }
+th, td { text-align: right; padding: 5px 14px 5px 0; border-bottom: 1px solid var(--line) }
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 32px 56px }
+.bars { margin-top: 14px }
+.bars > * { display: grid; grid-template-columns: 8.5em 1fr 4.2em; gap: 0 12px; align-items: center; width: 100%; padding: 5px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left }
+.bars button { min-height: 58px; border-top: 1px solid var(--line); cursor: pointer }
+.bars button:hover, .bars [aria-pressed=true] { background: color-mix(in srgb, var(--fusion) 10%, transparent) }
+.bars button > :first-child { padding-left: 10px }
+.bars [aria-pressed=true] > :first-child { font-weight: 600 }
+.bars small { grid-column: 2 / 4; color: var(--soft); font-size: 14px }
+.track { height: 16px }
+.track i { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--other) }
+.bars button .track i, .bars .fusion .track i { background: var(--fusion) }
+.bars .value { font-variant-numeric: tabular-nums; text-align: right; padding-right: 10px }
+
+.model { color-scheme: dark; background: #26102f; color: #f7eef9; --bg: #26102f; --ink: #f7eef9; --soft: #c3b1cb; --line: #4a3355; --fusion: #e8408f; --operator: #9887ef }
+.model > h2 { max-width: 24ch; font-size: clamp(30px, 4.4vw, 46px); margin-bottom: 14px }
+.model .legend { margin-top: 24px }
+.week { margin-top: 34px }
+.week .chart { height: clamp(180px, 24vw, 250px) }
+.week .figures dd { font-size: 28px }
+.week .figures { margin-top: 12px }
+.aside { margin-top: 26px }
+
+section ul:not(.legend) { margin: 0; padding-left: 18px }
+section li + li { margin-top: 6px }
+.legend li + li { margin-top: 0 }
+section > .two { margin-top: 18px }
+footer { border-top: 1px solid var(--line); color: var(--soft); font-size: 14px }
+@media (max-width: 480px) { .bars > * { grid-template-columns: 7em 1fr 4em } .figures { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px } .figures dd { font-size: 28px } }

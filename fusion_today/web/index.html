@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Fusion today</title>
+<meta name="claude:search" content="Shows how a hypothetical 400 MW fusion power plant would have done on the British grid on the latest day with data, using real half-hourly prices. The reader compares days, then sees two 2024 weeks from a full grid model. White page with a large magenta price chart and a dark plum section. An energy market dashboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<section id="day" class="band">
+  <p id="when">Loading the latest day…</p>
+  <div class="top">
+    <h1 id="finding">Fusion today</h1>
+    <div>
+      <p id="story" class="lead"></p>
+      <dl id="figures" class="figures"></dl>
+    </div>
+  </div>
+  <div class="charthead">
+    <h2>What the plant earned, half-hour by half-hour</h2>
+    <p>£ per MWh. The filled area is its revenue.</p>
+    <ul id="day-legend" class="legend"></ul>
+  </div>
+  <div class="bleed"><svg id="day-chart" class="chart" tabindex="0" role="img"></svg></div>
+  <details><summary>Show the numbers as a table</summary><div class="scroll"><table id="day-table"></table></div></details>
+</section>
+
+<section class="band two">
+  <div>
+    <h2>Pick a day</h2>
+    <p>What was left after running costs, on real prices.</p>
+    <div id="days" class="bars"></div>
+  </div>
+  <div>
+    <h2>What powered Britain that day</h2>
+    <p id="mix-note">Average output in GW.</p>
+    <div id="mix" class="bars"></div>
+  </div>
+</section>
+
+<section class="band model" id="model">
+  <h2>In a full grid model, a windy week almost wipes out the margin</h2>
+  <div class="two">
+    <p class="lead">Real prices can't show how the grid would react to a new plant. So these two weeks from 2024 were run through PyPSA-GB, a model of the whole British power system, with and without fusion.</p>
+    <p class="lead"><strong>Compare these weeks with each other, not with the days above.</strong> The model sets its own prices and pays for balancing differently, so the pounds aren't on the same footing.</p>
+  </div>
+  <ul class="legend">
+    <li><i class="k-sold"></i>Sold in the wholesale market</li>
+    <li><i class="k-up"></i>Switched on by the grid operator</li>
+    <li><i class="k-price"></i>Model's wholesale price</li>
+  </ul>
+  <div id="weeks"></div>
+  <p class="aside">In the windy week, wind, nuclear and other cheaper plants covered demand on their own for most hours, so fusion couldn't sell. The operator then paid it to run anyway, because power lines from the north were full and it was cheaper than gas. At £13.20 a unit against £12 of running cost, that leaves very little.</p>
+</section>
+
+<section class="band">
+  <h2>How far to trust this</h2>
+  <div class="two">
+    <div>
+      <h3>The plant is imaginary</h3>
+      <ul>
+        <li>It makes 400 MW, costs £12/MWh to run and never breaks down. That last one is generous.</li>
+        <li>Building it is not counted. Every “after running costs” figure still has to pay for the plant.</li>
+        <li>It starts and stops at no cost. A real tokamak probably couldn't.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>The daily results lean kind</h3>
+      <ul>
+        <li>They assume fusion doesn't move prices. Another 400 MW would lower them slightly.</li>
+        <li>Fusion is turned down only when the whole country has too much power. Local grid limits are left out.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>The model weeks are rougher</h3>
+      <ul>
+        <li id="model-prices"></li>
+        <li>In the windy week it cuts nuclear to about 2 GW on average, which real reactors rarely do.</li>
+        <li>It pays fusion £13.20/MWh to switch on, when power there was worth £72 or more. A real owner would ask for more.</li>
+        <li>Imports are fixed at what really happened, so fusion can only replace British plants.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="band">
+  <p id="attribution"></p>
+  <p>Model weeks: <a href="https://github.com/andrewlyden/PyPSA-GB">PyPSA-GB</a>.</p>
+</footer>
+<div id="tip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

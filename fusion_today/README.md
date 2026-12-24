@@ -21,6 +21,21 @@ A day takes about 20 seconds. Add `--out /out` to write one JSON file per day, f
 Without Docker: `pip install -r fusion_today/requirements.txt`, set `DATABASE_URL` to a Postgres database, and run
 `python -m fusion_today run` from the repository root.
 
+## The results page
+
+`web/` is a plain static page: HTML, CSS and one script, no build step. `webpage.py` writes the small JSON files it reads.
+
+```bash
+docker compose run --rm pipeline run --out /out          # a day for it to show
+docker compose --profile web up -d web                    # then open http://localhost:8080
+python -m fusion_today.webpage build --days DIR --out SITE   # or write a static site for any web host
+```
+
+It shows the latest day, the six before it and three fixed comparison days (`COMPARISON_DAYS`). Below them are the
+PyPSA-GB model weeks in `web/data/weeks.json`. To add a week, add an entry to `MODEL_WEEKS` and run
+`python -m fusion_today.webpage weeks --results DIR` on a folder of solved results. The two parts use different methods,
+so the page keeps them apart.
+
 ## Where the data comes from
 
 All free, with no key.

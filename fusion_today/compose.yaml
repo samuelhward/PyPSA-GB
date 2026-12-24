@@ -1,5 +1,6 @@
 # docker compose run --rm pipeline          yesterday, once
 # docker compose up -d scheduler            every morning
+# docker compose --profile web up -d web    the results page
 services:
   db:
     image: postgres:17
@@ -27,6 +28,16 @@ services:
     command: [schedule, --out, /out]
     restart: unless-stopped
     profiles: [daily]
+
+  # The results page, on http://localhost:8080
+  web:
+    build: .
+    entrypoint: [python, -m, fusion_today.webpage]
+    command: [serve, --days, /out, --host, 0.0.0.0]
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: [results:/out]
+    restart: unless-stopped
+    profiles: [web]
 
 volumes:
   db:
