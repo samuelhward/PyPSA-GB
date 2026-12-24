@@ -28,3 +28,39 @@ Fusion_2024_windy_tokamak:
   inherits: Fusion_2024_windy_baseline
   fleet:
     added_stations_file: data/generators/fusion_stations.csv
+
+# The tokamak with a start-up cost and a minimum running level. No published values for a fusion plant were found, so
+# these are fission's: 50% minimum output and a start-up cost of 80 EUR/MW (2016 money; about 80 GBP/MW today) from
+# Balmorel's assumptions, and 10 hours minimum up and down time from PyPSA-Eur's unit commitment table (both read second-hand; check them).
+# Stage 1 commits the tokamak with those limits. Stage 2 is linear: a start there costs 16 GBP/MWh more, which is
+# the start-up cost spread over the shortest run (80 / (10 h x 50%)), and a tokamak Stage 1 committed stays above 50%.
+Fusion_2024_windy_tokamak_limits:
+  description: 'Fusion: as the windy tokamak, with a start-up cost and a minimum running level'
+  inherits: Fusion_2024_windy_tokamak
+  market:
+    wholesale:
+      unit_commitment:
+        enabled: true
+        method: milp_fixed
+        milp_options: {mip_rel_gap: 1.0e-6}   # HiGHS's name for the gap; 0.5% of a window's cost would hide one plant
+        carrier_parameters:
+          CCGT: {enabled: false}
+          OCGT: {enabled: false}
+          gas_engine: {enabled: false}
+          coal: {enabled: false}
+          oil: {enabled: false}
+          fusion:
+            enabled: true
+            p_min_pu: 0.5
+            min_up_time: 10
+            min_down_time: 10
+            ramp_limit_up: 1.0
+            ramp_limit_down: 1.0
+            start_up_cost_per_mw: 80.0
+            shut_down_cost_per_mw: 0.0
+    balancing:
+      commitment_proxy:
+        enabled: true
+        carriers: [fusion]
+        min_stable_fraction: 0.5
+        start_premium_gbp_mwh: 16.0

@@ -8,7 +8,7 @@ A study is a set of related scenarios solved together, usually month by month. E
 | `cp30_2030` | NESO Clean Power 2030, Further Flex and Renewables, 2030 | `CP30_FFR_2030_<Mon>_<family>`; build `CP30_FFR_2030` |
 | `fes2050` | FES 2025 Holistic Transition, 2050 | `FES25_HT_2050_<Mon>_<family>`; build `FES25_HT_2050` |
 | `validation_2020` | the 2020 validation year | `Validation_<Mon>2020`, `ConsumerBill_<Mon>2020_Fast` |
-| `fusion` | a hypothetical 400 MW tokamak on the 2024 system, a winter week and a windy low-price week | `Fusion_2024_baseline`, `Fusion_2024_tokamak`, `Fusion_2024_windy_baseline`, `Fusion_2024_windy_tokamak` |
+| `fusion` | a hypothetical 400 MW tokamak on the 2024 system, a winter week and a windy low-price week | `Fusion_2024_baseline`, `Fusion_2024_tokamak`, `Fusion_2024_windy_baseline`, `Fusion_2024_windy_tokamak`, `Fusion_2024_windy_tokamak_limits` (start-up cost and minimum level) |
 
 ## A study's files
 
