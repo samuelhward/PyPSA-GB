@@ -1,0 +1,17 @@
+# Corrections to the 2024 supply that both of the study's weeks need. Inherited by Fusion_2024_baseline.
+
+# Plant whose output is counted twice. ESPENI's demand leaves out small plant that is not metered nationally, so the
+# waste plants (DUKES and REPD, 2.5 GW) mostly have no demand to match: 0.15 is the 2024 mean of ESPENI's metered
+# OTHER output, 381 MW, over their 2,494 MW. OTHER also holds some batteries, so the share is an upper estimate. The
+# remaining factors are 1.0 (no cap) and the floors 0, as in the 2024 base scenario. Onshore wind sites up to 10 MW
+# are in ESPENI's embedded wind as well as in REPD; the 2020 validation study excludes them the same way.
+fusion_supply_counted_once:
+  renewables:
+    embedded:
+      wind_overlap_exclusion:
+        enabled: true
+  thermal:
+    availability_factors:
+      enabled: true
+      factors: {biomass: 1.0, biogas: 1.0, landfill_gas: 1.0, sewage_gas: 1.0, advanced_biofuel: 1.0, waste_to_energy: 0.15}
+      min_output: {biomass: 0.0, waste_to_energy: 0.0}
