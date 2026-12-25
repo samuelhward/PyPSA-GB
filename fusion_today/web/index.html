@@ -42,7 +42,7 @@
 </section>
 
 <section class="band model" id="model">
-  <h2>A full grid model backs fusion in winter, but gets a windy week wrong</h2>
+  <h2>In a full grid model, fusion pays in winter. A windy week is harder to call</h2>
   <div class="two">
     <p class="lead">Real prices can't show how the grid would react to a new plant. So these two weeks from 2024 were run through PyPSA-GB, a model of the whole British power system, with and without fusion.</p>
     <p class="lead"><strong>Don't compare these pounds with the days above.</strong> The model sets its own prices and pays for balancing differently, so they aren't on the same footing.</p>
@@ -58,7 +58,7 @@
       <ul>
         <li>It makes 400 MW, costs £12/MWh to run and never breaks down. Studies expect fusion plants to be <a href="https://arxiv.org/abs/2405.01514">available 75% to 85%</a> of the time.</li>
         <li>Building it is not counted. Every “after running costs” figure still has to pay for the plant.</li>
-        <li>It starts and stops freely. <a href="https://arxiv.org/abs/2209.09373">Published limits for fusion</a> exist, but aren't in these results yet.</li>
+        <li>It starts and stops freely. We tried <a href="https://arxiv.org/abs/2209.09373">published limits for fusion</a> in the windy week at the lower asking price, and they barely changed the result. The higher price is untested with them.</li>
       </ul>
     </div>
     <div>
@@ -71,8 +71,7 @@
     <div>
       <h3>The model has known faults</h3>
       <ul>
-        <li>In the winter week its prices ran high, so fusion's revenue is about 15% too high.</li>
-        <li>In the windy week it cut nuclear to 2.0 GW on average. The real fleet ran at 5.2 GW.</li>
+        <li>In the winter week its prices ran high, so fusion's revenue is about 20% too high.</li>
         <li>Imports are fixed at what really happened, so fusion can only replace British plants.</li>
         <li>Two weeks are not a year. They say nothing about summer or future grids.</li>
       </ul>

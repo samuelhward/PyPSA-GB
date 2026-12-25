@@ -27,19 +27,22 @@ FUELS = {
     "Hydro": ["NPSHYD"], "Other": ["COAL", "OIL", "OTHER"],
 }
 
-# One entry per PyPSA-GB week on the page. Paths are relative to the results folder. A week whose market failed the
-# benchmark against the real grid is shown as that comparison, without the money fusion earned.
+# One entry per PyPSA-GB week on the page. Paths are relative to the results folder. A provisional week's market does
+# not match the real grid well enough for one earnings figure, so it is shown as a price comparison and a range: one
+# case per price fusion asks to be switched on in balancing.
 BENCHMARK = "fusion-benchmark/hourly_model_vs_real.csv"
+RUNS = "fusion-corrected-weeks"
 MODEL_WEEKS = [
-    {"id": "winter", "title": "Winter week", "dates": "10 to 16 February 2024", "earnings_hold": True,
-     "hourly": "fusion-test-week/hourly_results_2024-02-10_to_16.csv",
-     "without": "fusion-test-week/Fusion_2024_baseline", "with": "fusion-test-week/Fusion_2024_tokamak"},
-    {"id": "windy", "title": "Windy, cheap week", "dates": "9 to 15 April 2024", "earnings_hold": False,
-     "hourly": "fusion-windy-week/hourly_results_2024-04-09_to_15.csv"},
+    {"id": "winter", "title": "Winter week", "dates": "10 to 16 February 2024", "provisional": False,
+     "without": "Fusion_2024_baseline", "with": "Fusion_2024_tokamak", "hourly": "hourly_results_tokamak.csv"},
+    {"id": "windy", "title": "Windy, cheap week", "dates": "9 to 15 April 2024", "provisional": True,
+     "without": "Fusion_2024_windy_baseline",
+     "cases": [{"offer": 13.2, "hourly": "hourly_results_windy_tokamak.csv"},
+               {"offer": 96.0, "hourly": "hourly_results_windy_tokamak_high_offer.csv"}]},
 ]
 RUNNING_COST = 12.0  # GBP/MWh, as in the PyPSA-GB fusion study
-OFFER_PRICE = 13.2  # GBP/MWh paid when the operator switches fusion on
-PLANT_MW = 400
+START_COST = 32_000  # GBP per start of the 400 MW plant, from published fusion studies
+RUNNING_MW = 0.5  # below this the solver means zero
 
 
 def mean(values: list[float | None]) -> float | None:
@@ -134,59 +137,84 @@ def read_csv(path: Path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
-def earnings(spec: dict, rows: list[dict], results: Path) -> dict:
-    """What fusion earned hour by hour, and what it changed on the grid."""
-    hours = []
+def summary(results: Path, case: str) -> dict:
+    return json.loads((results / RUNS / f"{case}_market_summary.json").read_text())
+
+
+def dispatch(rows: list[dict]) -> list[tuple[float, float]]:
+    """MW sold in the wholesale market and MW added by the operator, for each hour."""
+    pairs = []
     for r in rows:
         sold, final = float(r["fusion_wholesale_mw"]), float(r["fusion_final_mw"])
+        if sold - final > RUNNING_MW:
+            raise ValueError(f"fusion is turned down at {r['hour_utc']}, which has no price here yet")
+        pairs.append((sold, max(final - sold, 0)))
+    return pairs
+
+
+def start_time(row: dict) -> str:
+    return row["hour_utc"].replace(" ", "T") + "Z"
+
+
+def settled_week(spec: dict, results: Path) -> dict:
+    """What fusion earned hour by hour, and what it changed on the grid. It sells everything it makes."""
+    rows = read_csv(results / RUNS / spec["hourly"])
+    hours = []
+    for r, (sold, up) in zip(rows, dispatch(rows), strict=True):
+        if up > RUNNING_MW:
+            raise ValueError(f"{spec['id']}: fusion is switched on in balancing, so show this week as a range")
         price = float(r["price_with_fusion_gbp_mwh"])
-        if sold - final > 0.5:
-            raise ValueError(f"{spec['id']}: fusion is turned down at {r['hour_utc']}, which has no price here yet")
-        up = max(final - sold, 0)
-        hours.append({"start": r["hour_utc"].replace(" ", "T") + "Z", "price": price, "sold": round(sold) + 0,
-                      "down": 0, "up": round(up), "revenue": round(sold * price + up * OFFER_PRICE, 2)})
-
-    def balancing_cost(case: str) -> float:
-        summary = json.loads((results / f"{case}_market_summary.json").read_text())
-        return summary["accounting"]["modelled_redispatch_cost_GBP"]
-
-    running_cost = sum(h["sold"] + h["up"] for h in hours) * RUNNING_COST
+        hours.append({"start": start_time(r), "price": price, "sold": round(sold) + 0, "down": 0, "up": 0,
+                      "revenue": round(sold * price, 2)})
+    running_cost = sum(h["sold"] for h in hours) * RUNNING_COST
     revenue = sum(h["revenue"] for h in hours)
-    real_revenue = sum(h["sold"] * float(r["actual_market_index_price_gbp_mwh"]) + h["up"] * OFFER_PRICE
+    real_revenue = sum(h["sold"] * float(r["actual_market_index_price_gbp_mwh"])
                        for h, r in zip(hours, rows, strict=True))
+    cost = {case: summary(results, spec[case])["accounting"]["modelled_redispatch_cost_GBP"]
+            for case in ("with", "without")}
+    gas = {case: gas_mwh(results / RUNS / f"{spec[case]}_balancing.nc") for case in ("with", "without")}
     return {
         "hours": hours, "hours_sold": sum(h["sold"] > 0 for h in hours),
         "revenue_gbp": revenue, "profit_gbp": revenue - running_cost,
         "profit_at_real_prices_gbp": real_revenue - running_cost,
-        "gas_change_mwh": gas_mwh(results / f"{spec['with']}_balancing.nc")
-        - gas_mwh(results / f"{spec['without']}_balancing.nc"),
-        "balancing_cost_change_gbp": balancing_cost(spec["with"]) - balancing_cost(spec["without"]),
+        "gas_change_mwh": gas["with"] - gas["without"], "balancing_cost_change_gbp": cost["with"] - cost["without"],
     }
 
 
-def comparison(rows: list[dict], results: Path) -> dict:
-    """The model's market against the real one, hour by hour."""
+def case_result(rows: list[dict], offer: float) -> dict:
+    """One end of a provisional week's range: what is left after running and start-up costs."""
+    pairs = dispatch(rows)
+    running = [sold + up > RUNNING_MW for sold, up in pairs]
+    starts = sum(on and not before for before, on in zip([False, *running], running))
+    revenue = sum(sold * float(r["price_with_fusion_gbp_mwh"]) + up * offer
+                  for r, (sold, up) in zip(rows, pairs, strict=True))
+    generated = sum(sold + up for sold, up in pairs)
+    return {"offer": offer, "hours_running": sum(running), "starts": starts,
+            "profit_gbp": revenue - generated * RUNNING_COST - starts * START_COST}
+
+
+def provisional_week(spec: dict, results: Path) -> dict:
+    """The model's market, without fusion, against the real one, and fusion's earnings as a range."""
+    runs = [read_csv(results / RUNS / case["hourly"]) for case in spec["cases"]]
+    rows = runs[0]
+    real = [float(r["actual_market_index_price_gbp_mwh"]) for r in rows]
+    model = [float(r["price_no_fusion_gbp_mwh"]) for r in rows]
     benchmark = {r["hour_utc"]: r for r in read_csv(results / BENCHMARK)}
-    real = [benchmark[r["hour_utc"]] for r in rows]
+    gas = summary(results, spec["without"])["redispatch"]["by_carrier"]["CCGT"]["increase_MWh"]
     return {
-        "hours": [{"start": r["hour_utc"].replace(" ", "T") + "Z", "price": float(r["price_with_fusion_gbp_mwh"]),
-                   "real": float(b["real_price_gbp_mwh"])} for r, b in zip(rows, real, strict=True)],
-        "hours_sold": sum(float(r["fusion_wholesale_mw"]) > 0.5 for r in rows),
-        "real_hours_above_cost": sum(float(b["real_price_gbp_mwh"]) >= RUNNING_COST for b in real),
-        "gas_turned_up_hours": sum(float(b["model_ccgt_balancing_mw"]) - float(b["model_ccgt_wholesale_mw"])
-                                   >= PLANT_MW for b in real),
-        "real_gas_turned_up_hours": sum(float(b["real_ccgt_turned_up_mw"]) >= PLANT_MW for b in real),
+        "hours": [{"start": start_time(r), "price": m, "real": p} for r, m, p in zip(rows, model, real, strict=True)],
+        "cases": [case_result(run, case["offer"]) for run, case in zip(runs, spec["cases"], strict=True)],
+        "hours_sold": sum(sold > RUNNING_MW for sold, _ in dispatch(rows)),
+        "real_hours_above_cost": sum(p >= RUNNING_COST for p in real),
+        "model_price_average": mean(model), "real_price_average": mean(real),
+        "gas_turned_up_mw": gas / len(rows),
+        "real_gas_turned_up_mw": mean([float(benchmark[r["hour_utc"]]["real_ccgt_turned_up_mw"]) for r in rows]),
     }
 
 
 def model_week(spec: dict, results: Path) -> dict:
-    rows = read_csv(results / spec["hourly"])
-    return {
-        "id": spec["id"], "title": spec["title"], "dates": spec["dates"], "earnings_hold": spec["earnings_hold"],
-        "model_price_average": mean([float(r["price_with_fusion_gbp_mwh"]) for r in rows]),
-        "real_price_average": mean([float(r["actual_market_index_price_gbp_mwh"]) for r in rows]),
-        **(earnings(spec, rows, results) if spec["earnings_hold"] else comparison(rows, results)),
-    }
+    return {"id": spec["id"], "title": spec["title"], "dates": spec["dates"], "provisional": spec["provisional"],
+            **(provisional_week if spec["provisional"] else settled_week)(spec, results)}
 
 
 def main() -> None:

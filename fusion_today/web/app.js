@@ -226,35 +226,46 @@ function showWeeks(weeks) {
   $('weeks').replaceChildren(...weeks.map(w => {
     const box = el('div', '', 'week'), bleed = el('div', '', 'bleed'), list = el('dl', '', 'figures');
     const all = w.hours.length;
-    figures(list, w.earnings_hold ? [
-      [`of ${all} hours sold in the market`, String(w.hours_sold)],
-      ['left after running costs, at model prices', money(w.profit_gbp)],
-      ['the same at real prices', money(w.profit_at_real_prices_gbp)],
-      ['change in gas output', `${w.gas_change_mwh < 0 ? '−' : '+'}${Math.abs(w.gas_change_mwh / 1000).toFixed(0)} GWh`],
-      ['change in cost of balancing the grid', signed(w.balancing_cost_change_gbp, money(w.balancing_cost_change_gbp))],
-    ] : [
-      [`of ${all} hours sold in the model`, String(w.hours_sold)],
-      [`of ${all} hours when the real price covered its cost`, String(w.real_hours_above_cost)],
-      ['average price in the model, per MWh', `£${Math.round(w.model_price_average)}`],
-      ['average real price, per MWh', `£${Math.round(w.real_price_average)}`],
-    ]);
     bleed.append(svgEl('svg', { id: `week-${w.id}`, class: 'chart', tabindex: 0, role: 'img' }));
-    box.append(el('h3', `${w.title}, ${w.dates}: ${w.earnings_hold ? 'the result holds' : 'earnings not shown'}`));
-    box.append(el('p', w.earnings_hold
-      ? 'Fusion ran flat out, and would have at real prices too. It mostly replaced gas.'
-      : "The model's prices were too low on average and missed the real peaks, so what fusion earned in it can't be trusted. We don't know the cause yet."));
-    box.append(list, legend(w.earnings_hold
-      ? [['sold', 'Sold in the wholesale market'], ['price', "Model's wholesale price"]]
-      : [['real', 'Real wholesale price'], ['price', "Model's wholesale price"]]), bleed);
-    if (!w.earnings_hold) {
-      box.append(el('p', `One part does hold: the grid needed extra power near demand, because lines from the north were full. Gas plants were turned up by at least 400 MW in ${w.gas_turned_up_hours} of ${all} hours in the model, and ${w.real_gas_turned_up_hours} in reality. Some of that was for grid stability, so fusion wouldn't have been picked every time.`));
+    if (w.provisional) {
+      const [low, highEnd] = w.cases;
+      box.append(el('h3', `${w.title}, ${w.dates}: provisional`),
+        el('p', `Fusion keeps somewhere between ${money(low.profit_gbp)} and ${money(highEnd.profit_gbp)} after running and start-up costs. It depends on what it asks when the grid operator needs it switched on. Gas plants nearby asked about £${highEnd.offer}/MWh.`));
+      const range = el('div', '', 'bars range');
+      range.append(...w.cases.map(c => {
+        const row = bar('div', `Asks ${price(c.offer)}`, c.profit_gbp / highEnd.profit_gbp, money(c.profit_gbp));
+        row.className = 'fusion';
+        row.append(el('small', `Runs in ${c.hours_running} of ${all} hours, ${c.starts} start${c.starts === 1 ? '' : 's'}`));
+        return row;
+      }));
+      figures(list, [
+        [`of ${all} hours sold in the model`, String(w.hours_sold)],
+        [`of ${all} hours when the real price covered its cost`, String(w.real_hours_above_cost)],
+        ['average price in the model, per MWh', `£${Math.round(w.model_price_average)}`],
+        ['average real price, per MWh', `£${Math.round(w.real_price_average)}`],
+      ]);
+      const gw = mw => (mw / 1000).toFixed(1);
+      box.append(range, el('h4', 'Why provisional'),
+        el('p', `The model's average price is close, but it misses the real peaks and dips. It also turned gas plants up by ${gw(w.gas_turned_up_mw)} GW on average to balance the grid, against ${gw(w.real_gas_turned_up_mw)} GW in reality, so it probably switches fusion on too often.`),
+        list, legend([['real', 'Real wholesale price'], ['price', "Model's price without fusion"]]), bleed);
+    } else {
+      figures(list, [
+        [`of ${all} hours sold in the market`, String(w.hours_sold)],
+        ['left after running costs, at model prices', money(w.profit_gbp)],
+        ['the same at real prices', money(w.profit_at_real_prices_gbp)],
+        ['change in gas output', `${w.gas_change_mwh < 0 ? '−' : '+'}${Math.abs(w.gas_change_mwh / 1000).toFixed(0)} GWh`],
+        ['change in cost of balancing the grid', signed(w.balancing_cost_change_gbp, money(w.balancing_cost_change_gbp))],
+      ]);
+      box.append(el('h3', `${w.title}, ${w.dates}: the result holds`),
+        el('p', 'Fusion ran flat out, and would have at real prices too. It mostly replaced gas.'),
+        list, legend([['sold', 'Sold in the wholesale market'], ['price', "Model's wholesale price"]]), bleed);
     }
     return box;
   }));
   weeks.forEach(w => chart($(`week-${w.id}`), w.hours, {
     full: 400, low: Math.min(0, ...w.hours.map(h => h.real ?? 0)) * 1.05, high, cost: 12, ticks: weekTicks,
-    compare: !w.earnings_hold, label: h => weekday.format(new Date(h.start)),
-    name: `${w.earnings_hold ? 'Hourly model price and what fusion earned' : 'Hourly price in the model and in reality'}, ${w.dates}. Use the arrow keys to read each hour.`,
+    compare: w.provisional, label: h => weekday.format(new Date(h.start)),
+    name: `${w.provisional ? 'Hourly price in the model and in reality' : 'Hourly model price and what fusion earned'}, ${w.dates}. Use the arrow keys to read each hour.`,
   }));
 }
 

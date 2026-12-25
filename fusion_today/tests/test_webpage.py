@@ -3,7 +3,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from fusion_today.webpage import WEB, build
+from fusion_today.webpage import WEB, build, case_result
 
 
 def result(day: str, solar: float | None = 100.0) -> dict:
@@ -47,11 +47,24 @@ def test_build_writes_a_complete_site(days, tmp_path):
 
 
 def test_model_weeks_add_up():
-    for week in json.loads((WEB / "data" / "weeks.json").read_text()):
-        assert len(week["hours"]) == 168
-        if not week["earnings_hold"]:
-            assert not [key for key in week if "gbp" in key]  # no money shown for a week that failed the benchmark
-            continue
-        generated = sum(h["sold"] + h["up"] - h["down"] for h in week["hours"])
-        assert week["profit_gbp"] == pytest.approx(week["revenue_gbp"] - 12 * generated)
-        assert week["revenue_gbp"] == pytest.approx(sum(h["revenue"] for h in week["hours"]))
+    winter, windy = json.loads((WEB / "data" / "weeks.json").read_text())
+    assert len(winter["hours"]) == len(windy["hours"]) == 168
+    assert winter["revenue_gbp"] == pytest.approx(sum(h["revenue"] for h in winter["hours"]))
+    assert winter["profit_gbp"] == pytest.approx(winter["revenue_gbp"] - 12 * sum(h["sold"] for h in winter["hours"]))
+    assert windy["provisional"] and len(windy["cases"]) == 2 and "profit_gbp" not in windy
+
+
+def row(sold: float, final: float) -> dict:
+    return {"hour_utc": "2024-04-09 00:00:00", "fusion_wholesale_mw": sold, "fusion_final_mw": final,
+            "price_with_fusion_gbp_mwh": 20.0}
+
+
+def test_case_result_counts_starts_and_balancing_income():
+    result = case_result([row(400, 400), row(0, 0), row(0, 100)], offer=96.0)
+    assert result["starts"] == 2 and result["hours_running"] == 2
+    assert result["profit_gbp"] == pytest.approx(400 * (20 - 12) + 100 * (96 - 12) - 2 * 32_000)
+
+
+def test_turned_down_hours_are_refused():
+    with pytest.raises(ValueError, match="turned down"):
+        case_result([row(400, 200)], offer=13.2)

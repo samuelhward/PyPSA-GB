@@ -81,6 +81,8 @@ th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: l
 .model { color-scheme: dark; background: #26102f; color: #f7eef9; --bg: #26102f; --ink: #f7eef9; --soft: #c3b1cb; --line: #4a3355; --fusion: #e8408f; --operator: #9887ef }
 .model > h2 { max-width: 24ch; font-size: clamp(30px, 4.4vw, 46px); margin-bottom: 14px }
 .week { margin-top: 34px }
+.week h4 { font-size: 16px; margin: 20px 0 0 }
+.week .range { max-width: 760px }
 .week .chart { height: clamp(180px, 24vw, 250px) }
 .week .figures dd { font-size: 28px }
 .week .figures { margin-top: 12px }
