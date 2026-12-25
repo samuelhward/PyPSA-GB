@@ -35,6 +35,17 @@ Fusion_2024_windy_baseline:
     start: 2024-04-09 00:00
     end: 2024-04-15 23:00
 
+# The upper end of what balancing might pay. The cost-based offer (13.20 GBP/MWh) is the lower end; here the tokamak asks
+# 96 GBP/MWh (12 x (1 + 7)), the lowest median offer of the gas units near it that week (Elexon: West Burton B units 2
+# and 3, 96 and 100; Keadby 2, 98). Its turn-down price is unchanged, so it is still turned down before wind and nuclear.
+Fusion_2024_windy_tokamak_high_offer:
+  description: 'Fusion: as the windy tokamak, offering in balancing at the price of the gas plants near it'
+  inherits: Fusion_2024_windy_tokamak
+  market:
+    balancing:
+      carrier_overrides:
+        fusion: {offer_markup: 7.0}
+
 Fusion_2024_windy_tokamak:
   description: 'Fusion: as the windy baseline, with a 400 MW tokamak at West Burton'
   inherits: Fusion_2024_windy_baseline

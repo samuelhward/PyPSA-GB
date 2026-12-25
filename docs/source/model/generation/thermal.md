@@ -90,8 +90,10 @@ model's timestep, so pulsing belongs in the availability factor and not in the d
 
 The `fusion` study (`config/studies/fusion/`) puts a hypothetical 400 MW tokamak at West Burton on the 2024 system, beside
 a baseline without it. The plant is always available, an optimistic assumption, and has no minimum output, so the market
-dispatches it on `marginal_costs.fusion_mc` and it runs only when the price covers that. In the balancing mechanism it takes
-the default markup and discount, so it has no bid for being hard to turn down, as nuclear has.
+dispatches it on `marginal_costs.fusion_mc` and it runs only when the price covers that. In the balancing mechanism its offer
+is its marginal cost plus 10% and its bid the same less 10% (`market.balancing.carrier_overrides.fusion`), so it is turned
+down before wind and nuclear. No fusion plant has ever bid, so one case offers at the price of the gas plants near it
+instead, as the upper end of what balancing might pay.
 
 ### Availability and operating limits
 

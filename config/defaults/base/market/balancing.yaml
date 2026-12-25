@@ -141,6 +141,10 @@ carrier_overrides:
     mode: "absolute"
     offer_price: 999.0                # Nuclear almost never offers up in BM
     bid_price: 150.0                  # Very expensive to turn down (restart cost)
+  fusion:                               # assumption: no fusion plant has bid; cost-based, as the defaults
+    mode: "markup"
+    offer_markup: 0.10
+    bid_discount: 0.10
   CCGT:
     mode: "markup"
     offer_markup: 0.85                # ELEXON median offer/MC ratio about 1.86
