@@ -41,11 +41,11 @@ Fusion_2024_windy_tokamak:
   fleet:
     added_stations_file: data/generators/fusion_stations.csv
 
-# The tokamak with a start-up cost and a minimum running level. No published values for a fusion plant were found, so
-# these are fission's: 50% minimum output and a start-up cost of 80 EUR/MW (2016 money; about 80 GBP/MW today) from
-# Balmorel's assumptions, and 10 hours minimum up and down time from PyPSA-Eur's unit commitment table (both read second-hand; check them).
-# Stage 1 commits the tokamak with those limits. Stage 2 is linear: a start there costs 16 GBP/MWh more, which is
-# the start-up cost spread over the shortest run (80 / (10 h x 50%)), and a tokamak Stage 1 committed stays above 50%.
+# The tokamak with a start-up cost and a minimum running level, as Schwartz et al. (Joule 2023, arXiv:2209.09373,
+# Table S5) give them for a fusion plant's power conversion system: 40% minimum output, 1 hour minimum time, full ramp
+# within the hour and 100 USD/MW per start (about 80 GBP/MW). Their start also wastes heat worth 0.2 of an hour's peak
+# core output, which is not modelled. Stage 1 commits the tokamak with those limits. Stage 2 is linear and keeps a
+# tokamak Stage 1 committed above 40%, but cannot count starts: count them in the result and take off 80 GBP/MW each.
 Fusion_2024_windy_tokamak_limits:
   description: 'Fusion: as the windy tokamak, with a start-up cost and a minimum running level'
   inherits: Fusion_2024_windy_tokamak
@@ -63,9 +63,9 @@ Fusion_2024_windy_tokamak_limits:
           oil: {enabled: false}
           fusion:
             enabled: true
-            p_min_pu: 0.5
-            min_up_time: 10
-            min_down_time: 10
+            p_min_pu: 0.4
+            min_up_time: 1
+            min_down_time: 1
             ramp_limit_up: 1.0
             ramp_limit_down: 1.0
             start_up_cost_per_mw: 80.0
@@ -74,5 +74,5 @@ Fusion_2024_windy_tokamak_limits:
       commitment_proxy:
         enabled: true
         carriers: [fusion]
-        min_stable_fraction: 0.5
-        start_premium_gbp_mwh: 16.0
+        min_stable_fraction: 0.4
+        start_premium_gbp_mwh: 0.0
